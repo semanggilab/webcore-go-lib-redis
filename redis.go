@@ -8,7 +8,9 @@ import (
 	"time"
 
 	"github.com/go-redis/redis/v8"
+	"github.com/webcore-go/webcore/app/helper"
 	"github.com/webcore-go/webcore/infra/config"
+	"github.com/webcore-go/webcore/infra/logger"
 )
 
 // Redis represents shared Redis connection
@@ -25,6 +27,7 @@ func NewRedis(config config.RedisConfig) *Redis {
 		DB:       config.DB,
 	})
 
+	logger.Debug("REDIS CONFIG: " + helper.ToLogJSON(config))
 	return &Redis{Client: client, Cfg: &config}
 }
 

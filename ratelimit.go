@@ -31,6 +31,10 @@ return {1, math.floor(limit - est - 1), start + window}
 var _ port.IRateLimitStore = (*Redis)(nil)
 
 func (r *Redis) RateLimit(ctx context.Context, key string, limit int64, window time.Duration) (port.RateLimitResult, error) {
+	if r.Cfg.PrefixKey != nil && *r.Cfg.PrefixKey != "" {
+		key = *r.Cfg.PrefixKey + ":" + key
+	}
+
 	hasil, err := skripRateLimit.Run(ctx, r.Client, []string{key}, window.Milliseconds(), limit).Int64Slice()
 	if err != nil {
 		return port.RateLimitResult{}, err
