@@ -14,6 +14,7 @@ import (
 // Redis represents shared Redis connection
 type Redis struct {
 	Client *redis.Client
+	Cfg    *config.RedisConfig
 }
 
 // NewRedis creates a new Redis connection
@@ -24,7 +25,7 @@ func NewRedis(config config.RedisConfig) *Redis {
 		DB:       config.DB,
 	})
 
-	return &Redis{Client: client}
+	return &Redis{Client: client, Cfg: &config}
 }
 
 func (r *Redis) Install(args ...any) error {
@@ -56,6 +57,10 @@ func (r *Redis) Set(key string, value any, ttl time.Duration) error {
 	ctx := r.Client.Context()
 
 	var val string
+
+	if r.Cfg.PrefixKey != nil && *r.Cfg.PrefixKey != "" {
+		key = *r.Cfg.PrefixKey + ":" + key
+	}
 
 	// 1. Dereference jika value berupa pointer (seperti pada MemoryCache)
 	rv := reflect.ValueOf(value)
@@ -113,6 +118,10 @@ func (r *Redis) Set(key string, value any, ttl time.Duration) error {
 func (r *Redis) Get(key string, outvalue any) bool {
 	ctx := r.Client.Context()
 
+	if r.Cfg.PrefixKey != nil && *r.Cfg.PrefixKey != "" {
+		key = *r.Cfg.PrefixKey + ":" + key
+	}
+
 	val, err := r.Client.Get(ctx, key).Result()
 	if err == redis.Nil || err != nil {
 		return false
@@ -158,6 +167,10 @@ func (r *Redis) Get(key string, outvalue any) bool {
 }
 func (r *Redis) Delete(key string) error {
 	ctx := r.Client.Context()
+
+	if r.Cfg.PrefixKey != nil && *r.Cfg.PrefixKey != "" {
+		key = *r.Cfg.PrefixKey + ":" + key
+	}
 
 	return r.Client.Del(ctx, key).Err()
 }
